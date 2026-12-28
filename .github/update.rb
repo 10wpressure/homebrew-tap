@@ -2,19 +2,21 @@
 require "json"
 require "rubygems"
 
-release = JSON.parse(File.read(ARGV.fetch(0)))
+tool, file = ARGV
+abort "Unknown formula" unless %w[adit cur].include?(tool)
+release = JSON.parse(File.read(file))
 version = release.fetch("tag_name").delete_prefix("v")
 abort "Expected a stable version" unless version.match?(/\A\d+\.\d+\.\d+\z/) &&
                                          !release.fetch("draft") && !release.fetch("prerelease")
 
-path = "Formula/adit.rb"
+path = "Formula/#{tool}.rb"
 formula = File.read(path)
 current = formula[/^  version "(\d+\.\d+\.\d+)"$/, 1]
 abort "Expected a newer release" unless current && Gem::Version.new(version) > Gem::Version.new(current)
 
 formula.sub!(%Q(version "#{current}"), %Q(version "#{version}"))
 %w[aarch64-apple-darwin x86_64-unknown-linux-gnu].each do |target|
-  name = "adit-#{target}.tar.gz"
+  name = "#{tool}-#{target}.tar.gz"
   asset = release.fetch("assets").find { |item| item.fetch("name") == name }
   digest = asset&.fetch("digest")
   abort "Missing SHA256 for #{name}" unless digest&.match?(/\Asha256:[a-f0-9]{64}\z/)

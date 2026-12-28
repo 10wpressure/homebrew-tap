@@ -1,0 +1,18 @@
+name: cur
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '43 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  formula:
+    uses: ./.github/workflows/formula.yml
+    with:
+      tool: cur

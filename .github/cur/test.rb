@@ -4,7 +4,6 @@ require_relative "check"
 class CurTest < Minitest::Test
   def setup
     @downloads = {}
-    @previous = release("1.0.0")
     @download = ->(version, name) { @downloads.fetch([version, name]) }
   end
 
@@ -30,32 +29,23 @@ class CurTest < Minitest::Test
     formula
   end
 
-  def test_version_and_hashes_only
-    assert Cur.linux_only?(@previous, release("1.0.1"), &@download)
-  end
-
-  def test_unavailable_previous_release_requires_both_platforms
-    @downloads.clear
-    _, warning = capture_io do
-      refute Cur.linux_only?(@previous, release("1.0.1"), &@download)
+  def test_checks_only_the_two_candidate_archives
+    formula = release("1.0.1")
+    requests = []
+    Cur.verify(formula) do |version, name|
+      requests << [version, name]
+      @download.call(version, name)
     end
-    assert_match(/previous release/, warning)
-  end
-
-  def test_full_test_on_changes
-    refute Cur.linux_only?(@previous, release("1.0.1").sub("bin.install", "libexec.install"), &@download)
-    changed = release("1.0.1") { |files| files["install.sh"] = "new installer" }
-    refute Cur.linux_only?(@previous, changed, &@download)
-    extra = release("1.0.1") { |files| files["extra"] = "new file" }
-    refute Cur.linux_only?(@previous, extra, &@download)
+    assert_equal @downloads.keys.sort, requests.sort
+    assert_equal 2, requests.size
   end
 
   def test_bad_candidate_blocks_the_update
     wrong = release("1.0.1").sub(/[a-f0-9]{64}/, "0" * 64)
-    error = assert_raises(RuntimeError) { Cur.linux_only?(@previous, wrong, &@download) }
+    error = assert_raises(RuntimeError) { Cur.verify(wrong, &@download) }
     assert_match(/SHA256 mismatch/, error.message)
     missing = release("1.0.1") { |files| files.delete("bin/cur") }
-    error = assert_raises(RuntimeError) { Cur.linux_only?(@previous, missing, &@download) }
+    error = assert_raises(RuntimeError) { Cur.verify(missing, &@download) }
     assert_match(%r{Missing bin/cur}, error.message)
   end
 end

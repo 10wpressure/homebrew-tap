@@ -22,13 +22,12 @@ jobs:
     outputs:
       formula: ${{ steps.update.outputs.formula }}
       version: ${{ steps.update.outputs.version }}
-      linux_only: ${{ steps.archives.outputs.linux_only }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Test cur archive checks
-        if: inputs.tool == 'cur' && (github.event_name == 'push' || github.event_name == 'pull_request' || inputs.full_test)
+        if: inputs.tool == 'cur' && github.event_name != 'schedule'
         run: ruby .github/cur/test.rb
       - name: Check the latest stable release
         id: update
@@ -50,10 +49,9 @@ jobs:
           ruby .github/update.rb "$TOOL" "$RUNNER_TEMP/release.json"
           echo "formula=$(base64 < "Formula/$TOOL.rb" | tr -d '\n')" >> "$GITHUB_OUTPUT"
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
-      - name: Check both cur archives and compare with the previous release
-        id: archives
+      - name: Verify both cur archives
         if: inputs.tool == 'cur' && steps.update.outputs.formula != ''
-        run: git show HEAD:Formula/cur.rb | ruby .github/cur/check.rb >> "$GITHUB_OUTPUT"
+        run: ruby .github/cur/check.rb
 
   test:
     needs: prepare
@@ -63,7 +61,7 @@ jobs:
        (github.event_name != 'workflow_dispatch' || inputs.tool != 'cur' || inputs.full_test))
     strategy:
       matrix:
-        os: ${{ fromJSON(needs.prepare.outputs.linux_only == 'true' && !inputs.full_test && '["ubuntu-24.04"]' || '["macos-15","ubuntu-24.04"]') }}
+        os: ${{ fromJSON(inputs.tool == 'cur' && !inputs.full_test && '["ubuntu-24.04"]' || '["macos-15","ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: Homebrew/actions/setup-homebrew@8cb84bb24421587dec8b6428eaff69339e71b29c

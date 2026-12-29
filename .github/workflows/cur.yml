@@ -3,10 +3,22 @@ name: cur
 on:
   push:
     branches: [main]
+    paths: &cur_paths
+      - Formula/cur.rb
+      - .github/cur/**
+      - .github/update.rb
+      - .github/workflows/cur.yml
+      - .github/workflows/formula.yml
   pull_request:
+    paths: *cur_paths
   schedule:
     - cron: '43 */6 * * *'
   workflow_dispatch:
+    inputs:
+      full_test:
+        description: Run Homebrew on both platforms even without a new release
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -16,3 +28,4 @@ jobs:
     uses: ./.github/workflows/formula.yml
     with:
       tool: cur
+      full_test: ${{ inputs.full_test || false }}

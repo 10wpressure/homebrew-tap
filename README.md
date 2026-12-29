@@ -37,6 +37,24 @@ on `main` to check immediately. If scheduled runs have been disabled due
 to inactivity, re-enable them in Actions.
 
 An update requires a signed tag verified by GitHub and SHA256 digests
-for both archives. Homebrew checks the downloads and runs each formula’s tests
-on both platforms before the workflow commits the formula. The update uses
-the tap's own GitHub Actions token.
+for both archives. The tap commits the tested formula only if `main` still
+points to the commit that started the run. Adit runs its Homebrew tests on
+both platforms.
+
+### cur release checks
+
+The [cur release build](https://github.com/10wpressure/cur/blob/master/dev/package.sh)
+already builds and tests each archive on its native platform. For a routine
+version and checksum update, the tap verifies both downloads on Linux and
+runs `brew install` and `brew test` there. This skips the second macOS job,
+so a macOS-specific Homebrew regression can escape a routine update.
+
+The tap checks the executable, installer, example config, licenses and notices.
+An invalid checksum or missing required file blocks the update. Changes to the
+formula logic, file layout, executable permissions or `install.sh` trigger
+both platforms, as does an unavailable previous release.
+
+Pushes and pull requests affecting the cur formula or its CI run both platforms.
+For a manual check, select **Run workflow** and enable **full_test** to test
+both platforms even when the formula is current. Otherwise a check with no
+new release stops before installing anything.

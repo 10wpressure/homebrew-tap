@@ -1,17 +1,17 @@
 class Adit < Formula
   desc "SQL client for scripts, AI agents and the terminal"
   homepage "https://github.com/10wpressure/adit"
-  version "0.1.0"
+  version "0.1.1"
   license any_of: ["MIT", "Apache-2.0"]
 
   if OS.mac?
     url "https://github.com/10wpressure/adit/releases/download/v#{version}/adit-aarch64-apple-darwin.tar.gz"
-    sha256 "00b3f5a2ddfdfc5e69a363c8d678d1bf2201000631124c3a1566da743b358638"
+    sha256 "898287c497b342cab16daf977ce2e44446fda825420a7e4bb5f28a3ee45b9e00"
 
     depends_on arch: :arm64
   else
     url "https://github.com/10wpressure/adit/releases/download/v#{version}/adit-x86_64-unknown-linux-gnu.tar.gz"
-    sha256 "4ccd2602f0f6e32c7bf0a774016a2d77a475eb1f414220f9fc9f54f8dce5052b"
+    sha256 "6f61e1bbb557788e674c2b989e82e1f9a1cb175abe6a9ff3bd5b095c4e5e5f96"
 
     depends_on arch: :x86_64
   end

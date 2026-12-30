@@ -1,19 +1,19 @@
 class Cur < Formula
   desc "Convert fiat currencies and cryptocurrencies from the command line"
   homepage "https://github.com/10wpressure/cur"
-  version "0.1.2"
+  version "0.2.0"
   license any_of: ["MIT", "Apache-2.0"]
 
   on_macos do
     url "https://github.com/10wpressure/cur/releases/download/v#{version}/cur-aarch64-apple-darwin.tar.gz"
-    sha256 "3ebce40a0d99c6aa423aa46d43cfb66af142f6e45a791818776da2aa0b8a9e6a"
+    sha256 "c9e74efb56b7cb29a009690e115206c7745c79864f05b25c549c99f467cd7db2"
 
     depends_on arch: :arm64
   end
 
   on_linux do
     url "https://github.com/10wpressure/cur/releases/download/v#{version}/cur-x86_64-unknown-linux-gnu.tar.gz"
-    sha256 "7fe87f32c8c6cea34c4848dc0087ebd9a38bdd6c3de2403c8ff8ed9dd0911499"
+    sha256 "b07445b248ab635d34557772e8b0edbb321003c6bfc5180d882a3d6aeeb44efc"
 
     depends_on arch: :x86_64
     depends_on "curl"
